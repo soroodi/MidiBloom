@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,9 @@
 <style>
   :root{
     --bg1:#0e1016; --bg2:#05060a; --card:rgba(22,24,32,.72);
-    --line:rgba(255,255,255,.08); --txt:#e7e9f0; --dim:#8b90a0; --accent:#ff8a3d;
+    --line:rgba(255,255,255,.08); --txt:#e7e9f0; --dim:#8b90a0;
+    --accent:#ff8a3d; --accent-soft:rgba(255,138,61,.16);
+    --accent-line:rgba(255,138,61,.5); --accent-text:#ffd9bf;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -35,7 +37,7 @@
   button:hover,select:hover{background:rgba(255,255,255,.12)}
   button.primary{background:var(--accent);color:#1a1005;border-color:transparent;font-weight:700}
   button.primary:hover{filter:brightness(1.08)}
-  button.on{background:rgba(255,138,61,.2);border-color:rgba(255,138,61,.5);color:#ffd9bf}
+  button.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-text)}
   .file-input{display:none}
   main{position:relative;flex:1;min-height:0}
   canvas{display:block;width:100%;height:100%}
@@ -92,7 +94,7 @@
     color:var(--txt);cursor:pointer;font:inherit;transition:.12s;
   }
   .dd-item:hover{background:rgba(255,255,255,.09)}
-  .dd-item.active{background:rgba(255,138,61,.16);color:#ffd9bf;font-weight:700}
+  .dd-item.active{background:var(--accent-soft);color:var(--accent-text);font-weight:700}
   .dd-item .sw{width:16px;height:16px}
   /* volume */
   .vol{display:flex;align-items:center;gap:6px;padding:0 4px}
@@ -111,24 +113,24 @@
   .mut{color:var(--dim);font-size:13px;line-height:1.8;margin:6px 0}
   .a2mdrop{margin:12px 0;border:2px dashed rgba(255,255,255,.2);border-radius:14px;
     padding:26px;text-align:center;color:var(--dim);cursor:pointer;transition:.15s}
-  .a2mdrop:hover{background:rgba(255,255,255,.05);border-color:rgba(255,138,61,.5)}
-  .a2mdrop.has{color:var(--txt);border-color:rgba(255,138,61,.6);background:rgba(255,138,61,.07)}
+  .a2mdrop:hover{background:rgba(255,255,255,.05);border-color:var(--accent-line)}
+  .a2mdrop.has{color:var(--txt);border-color:var(--accent-line);background:var(--accent-soft)}
   .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
   #a2mStatus{font-size:13px;margin-top:12px;min-height:18px;color:var(--dim);line-height:1.7}
   #a2mStatus.ok{color:#8ee6a8}
   #a2mStatus.err{color:#ff8a8a}
   #a2mBar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px;display:none}
   #a2mBar.show{display:block}
-  #a2mBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffb45c);border-radius:4px;transition:width .35s ease}
+  #a2mBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-text));border-radius:4px;transition:width .35s ease}
   @media(max-width:720px){ .brand small,#name{display:none} #vol{width:60px} }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v4</small></div>
+    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v5</small></div>
     <div class="spacer"></div>
-    <button class="primary" id="openBtn">باز کردن MIDI</button>
+    <button class="primary" id="openBtn">Open MIDI</button>
     <input type="file" id="file" class="file-input" accept=".mid,.midi,audio/midi">
     <div class="dd" id="themeDD">
       <button class="dd-btn" id="themeBtn" aria-haspopup="listbox" aria-expanded="false">
@@ -136,42 +138,43 @@
       </button>
       <div class="dd-menu" id="themeMenu" role="listbox"></div>
     </div>
-    <button id="namesBtn" class="on" title="نمایش نام نُت‌ها">ABC</button>
-    <button id="exportBtn" title="خروجی ویدیو">🎥 خروجی</button>
-    <button id="a2mBtn" title="تبدیل صدا به MIDI">🎵 صدا→MIDI</button>
-    <button id="dlBtn" title="دانلود MIDI" disabled>💾 MIDI</button>
-    <div class="vol">
-      <button class="iconmini" id="soundBtn" title="قطع/وصل صدا">🔊</button>
-      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="بلندی صدا">
-    </div>
-    <span id="name">نمونه</span>
+    <button id="namesBtn" class="on" title="Show note names">ABC</button>
+    <button id="exportBtn" title="Export video">🎥 Export</button>
+    <button id="a2mBtn" title="Audio to MIDI">🎵 Audio→MIDI</button>
+    <button id="dlBtn" title="Download MIDI" disabled>💾 MIDI</button>
+    <button id="langBtn" title="Language / زبان">فا</button>
+    <span id="name"></span>
   </header>
 
   <main id="main">
     <canvas id="c"></canvas>
     <div id="badge"></div>
-    <div id="hint">برای شروع، یک فایل <b>.mid</b> باز کن یا از «🎵 صدا→MIDI» استفاده کن</div>
-    <div id="drop">فایل MIDI را اینجا رها کن</div>
+    <div id="hint">To start, open a <b>.mid</b> file or use “🎵 Audio→MIDI”</div>
+    <div id="drop"><span id="dropText">Drop a MIDI file here</span></div>
   </main>
 
   <div class="transport">
-    <button class="iconbtn" id="playBtn" title="پخش/توقف (Space)"><span id="playIcon"></span></button>
+    <button class="iconbtn" id="playBtn" title="Play / pause (Space)"><span id="playIcon"></span></button>
     <span class="time" id="cur">0:00</span>
     <input id="seek" type="range" min="0" max="1" step="0.001" value="0">
     <span class="time" id="dur">0:00</span>
+    <div class="vol">
+      <button class="iconmini" id="soundBtn" title="Mute / unmute">🔊</button>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="Volume">
+    </div>
   </div>
 
   <div class="modal" id="a2mModal">
     <div class="modal-card">
-      <div class="modal-head"><b>تبدیل صدا به MIDI</b><button id="a2mClose">✕</button></div>
-      <p class="mut">فایل صوتی (mp3 / wav / flac / ogg) بده تا با مدل پیانو به MIDI تبدیل شود. پردازش روی همین سیستم انجام می‌شود.</p>
-      <p class="mut" id="a2mSpeed" style="color:#ffb45c">⚡ در حال بررسی سرعت پردازش…</p>
-      <div class="a2mdrop" id="a2mDrop">فایل صوتی را اینجا رها کن یا کلیک کن
+      <div class="modal-head"><b id="a2mTitle">Audio → MIDI</b><button id="a2mClose">✕</button></div>
+      <p class="mut" id="a2mDesc">Choose an audio file (mp3 / wav / flac / ogg) to convert it to MIDI with a piano model. Processing runs locally on this machine.</p>
+      <p class="mut" id="a2mSpeed" style="color:#ffb45c">⚡ Checking processing speed…</p>
+      <div class="a2mdrop" id="a2mDrop"><span id="a2mDropText">Drop an audio file here or click</span>
         <input type="file" id="a2mFile" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a" hidden>
       </div>
       <div class="mut" id="a2mName"></div>
       <div id="a2mBar"><i id="a2mFill"></i></div>
-      <div class="modal-actions"><button id="a2mSave" disabled>💾 دانلود MIDI</button><button class="primary" id="a2mGo" disabled>تبدیل کن</button></div>
+      <div class="modal-actions"><button id="a2mSave" disabled>💾 Download MIDI</button><button class="primary" id="a2mGo" disabled>Convert</button></div>
       <div id="a2mStatus"></div>
     </div>
   </div>
@@ -187,12 +190,95 @@
   const SF_BASE = 'https://gleitz.github.io/midi-js-soundfonts/MusyngKite/acoustic_grand_piano-mp3/';
 
   const THEMES = {
-    dark:   {bg:['#14161c','#04050a'], white:'#d2d6e0', black:'#101116', palette:['#ff8a3d','#e8b64c','#60c4ff','#ba78ff','#78dcaa']},
-    sunset: {bg:['#2a1028','#0a0612'], white:'#e2d6d6', black:'#0f0a10', palette:['#ff8a3d','#ffb45c','#ff6078','#ff9a6a','#ffd36a']},
-    neon:   {bg:['#14081f','#04030a'], white:'#d6d2e6', black:'#0c0812', palette:['#ff46b4','#46f0ff','#aa5aff','#ffd23c','#5affc8']},
-    ocean:  {bg:['#081822','#03080e'], white:'#cee0e8', black:'#081018', palette:['#50c8dc','#5ae6be','#78aaff','#f0c878','#8ad0ff']},
-    mono:   {bg:['#16181e','#06070a'], white:'#dfe3ea', black:'#101216', palette:['#ffffff','#c8ccd6','#9aa0ae','#e6e8ee','#b0b6c2']}
+    dark:   {accent:'#ff8a3d', bg:['#14161c','#04050a'], white:'#d2d6e0', black:'#101116', palette:['#ff8a3d','#e8b64c','#60c4ff','#ba78ff','#78dcaa']},
+    sunset: {accent:'#ff8a3d', bg:['#2a1028','#0a0612'], white:'#e2d6d6', black:'#0f0a10', palette:['#ff8a3d','#ffb45c','#ff6078','#ff9a6a','#ffd36a']},
+    neon:   {accent:'#ff46b4', bg:['#14081f','#04030a'], white:'#d6d2e6', black:'#0c0812', palette:['#ff46b4','#46f0ff','#aa5aff','#ffd23c','#5affc8']},
+    ocean:  {accent:'#50c8dc', bg:['#081822','#03080e'], white:'#cee0e8', black:'#081018', palette:['#50c8dc','#5ae6be','#78aaff','#f0c878','#8ad0ff']},
+    mono:   {accent:'#cfd6e0', bg:['#16181e','#06070a'], white:'#dfe3ea', black:'#101216', palette:['#ffffff','#c8ccd6','#9aa0ae','#e6e8ee','#b0b6c2']}
   };
+
+  // ---------- i18n ----------
+  const I18N = {
+    en: {
+      openMIDI:'Open MIDI', exportVid:'🎥 Export', audioToMidi:'🎵 Audio→MIDI',
+      downloadMidi:'💾 MIDI', downloadMidiTip:'Download MIDI',
+      noteNamesTip:'Show note names', muteTip:'Mute / unmute', volumeLabel:'Volume',
+      hint:'To start, open a <b>.mid</b> file or use “🎵 Audio→MIDI”',
+      dropText:'Drop a MIDI file here', playTip:'Play / pause (Space)',
+      langBtn:'فا',
+      a2mTitle:'Audio → MIDI',
+      a2mDesc:'Choose an audio file (mp3 / wav / flac / ogg) to convert it to MIDI with a piano model. Processing runs locally on this machine.',
+      a2mSpeedInit:'⚡ Checking processing speed…',
+      a2mDropText:'Drop an audio file here or click',
+      a2mSave:'💾 Download MIDI', a2mGo:'Convert',
+      loadingPiano:(i,n)=>`Loading piano… ${i}/${n}`,
+      pianoReady:'Piano ready ✓', pianoFailed:'Load failed — using synth',
+      invalidMidi:'Invalid MIDI file', noNotes:'No notes found',
+      readError:m=>`Error reading file: ${m}`,
+      exportNoRec:"This browser can't record video",
+      exportNoSup:'Video recording is not supported',
+      exportErr:m=>`Recording error: ${m}`,
+      recording:k=>`Recording video… (${k}) — wait until the end`,
+      videoSaved:e=>`Video saved ✓ (${e})`,
+      converting:(c,n)=>`Converting… (${c}/${n})`,
+      etaLeft:e=>` · about ${e} left`,
+      preparing:'Preparing model…',
+      preparingEst:(s,e)=>`Preparing model… · file is ~${s}s, about ${e}`,
+      dontRefresh:' · do not refresh',
+      sending:'Sending file…',
+      converted:n=>`✅ Converted! (${n} notes)`,
+      failed:m=>`❌ ${m} — make sure the server is running (start_audio2midi.bat)`,
+      gpuFast:'⚡ Processing on GPU — fast (~2× faster than real time).',
+      cpuSlow:'⚠️ No GPU — running on CPU (slow, ~4× the audio length).',
+      serverReady:'⚡ Server ready.',
+      serverDown:'⚠️ Server not reachable — run start_audio2midi.bat.',
+      sec:s=>`${s}s`, min:(m,r)=>r?`${m}m ${r}s`:`${m}m`,
+      themeNames:{dark:'Dark',sunset:'Sunset',neon:'Neon',ocean:'Ocean',mono:'Mono'}
+    },
+    fa: {
+      openMIDI:'باز کردن MIDI', exportVid:'🎥 خروجی', audioToMidi:'🎵 صدا→MIDI',
+      downloadMidi:'💾 MIDI', downloadMidiTip:'دانلود MIDI',
+      noteNamesTip:'نمایش نام نُت‌ها', muteTip:'قطع/وصل صدا', volumeLabel:'بلندی صدا',
+      hint:'برای شروع، یک فایل <b>.mid</b> باز کن یا از «🎵 صدا→MIDI» استفاده کن',
+      dropText:'فایل MIDI را اینجا رها کن', playTip:'پخش/توقف (Space)',
+      langBtn:'EN',
+      a2mTitle:'تبدیل صدا به MIDI',
+      a2mDesc:'فایل صوتی (mp3 / wav / flac / ogg) بده تا با مدل پیانو به MIDI تبدیل شود. پردازش روی همین سیستم انجام می‌شود.',
+      a2mSpeedInit:'⚡ در حال بررسی سرعت پردازش…',
+      a2mDropText:'فایل صوتی را اینجا رها کن یا کلیک کن',
+      a2mSave:'💾 دانلود MIDI', a2mGo:'تبدیل کن',
+      loadingPiano:(i,n)=>`در حال بارگذاری پیانو… ${i}/${n}`,
+      pianoReady:'پیانو آماده ✓', pianoFailed:'بارگذاری نشد — سینت جایگزین',
+      invalidMidi:'فایل MIDI معتبر نیست', noNotes:'هیچ نُتی پیدا نشد',
+      readError:m=>`خطا در خواندن فایل: ${m}`,
+      exportNoRec:'مرورگر از ضبط ویدیو پشتیبانی نمی‌کند',
+      exportNoSup:'ضبط ویدیو پشتیبانی نمی‌شود',
+      exportErr:m=>`خطا در ضبط: ${m}`,
+      recording:k=>`در حال ضبط ویدیو… (${k}) — صبر کن تا آخر آهنگ`,
+      videoSaved:e=>`ویدیو ذخیره شد ✓ (${e})`,
+      converting:(c,n)=>`در حال تبدیل… (${c}/${n})`,
+      etaLeft:e=>` · حدود ${e} باقی`,
+      preparing:'در حال آماده‌سازی مدل…',
+      preparingEst:(s,e)=>`در حال آماده‌سازی مدل… · این فایل ~${s} ثانیه است، حدود ${e} زمان می‌برد`,
+      dontRefresh:' · صفحه را رفرش نکن',
+      sending:'در حال ارسال فایل…',
+      converted:n=>`✅ تبدیل شد! (${n} نُت)`,
+      failed:m=>`❌ ${m} — مطمئن شو سرور روشن است (start_audio2midi.bat)`,
+      gpuFast:'⚡ پردازش روی GPU انجام می‌شود — سریع (حدود ۲ برابر سریع‌تر از زمان واقعی).',
+      cpuSlow:'⚠️ GPU در دسترس نیست؛ روی CPU و کُند است (~۴ برابر زمان صدا).',
+      serverReady:'⚡ سرور آماده است.',
+      serverDown:'⚠️ سروری در دسترس نیست — start_audio2midi.bat را اجرا کن.',
+      sec:s=>`${s} ثانیه`, min:(m,r)=>r?`${m} دقیقه و ${r} ثانیه`:`${m} دقیقه`,
+      themeNames:{dark:'تیره',sunset:'غروب',neon:'نئون',ocean:'اقیانوس',mono:'تک‌رنگ'}
+    }
+  };
+  let lang='en';
+  function tr(k){ return I18N[lang][k]; }
+  function hexToRgbaJs(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+  function lighten(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16&255,g=n>>8&255,b=n&255;
+    r=Math.round(r+(255-r)*f); g=Math.round(g+(255-g)*f); b=Math.round(b+(255-b)*f);
+    return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+  const $id=id=>document.getElementById(id);
 
   // ---------- helpers ----------
   function noteName(m){ return NOTE_NAMES[((m%12)+12)%12] + (Math.floor(m/12)-1); }
@@ -209,7 +295,7 @@
     const u16 = () => { const v=dv.getUint16(p); p+=2; return v; };
     function vlq(){ let v=0,b; do{ b=dv.getUint8(p++); v=(v<<7)|(b&0x7f); }while(b&0x80); return v; }
 
-    if (tag(4)!=='MThd') throw new Error('فایل MIDI معتبر نیست');
+    if (tag(4)!=='MThd') throw new Error(tr('invalidMidi'));
     const hlen = u32(); const fmt = u16(), ntr = u16(), division = u16();
     p += hlen - 6;
     const tpb = (division & 0x8000) ? 480 : (division || 480);
@@ -317,15 +403,15 @@
   async function loadSamples(){
     if (AE.loadingStarted) return; AE.loadingStarted = true;
     const grid=[]; for(let m=LOW;m<=HIGH;m+=3) grid.push(m);
-    AE.total=grid.length; AE.loading=0; badge('در حال بارگذاری پیانو… 0/'+AE.total);
+    AE.total=grid.length; AE.loading=0; badge(tr('loadingPiano')(0,AE.total));
     await Promise.all(grid.map(async m=>{
       try{ const r=await fetch(SF_BASE+sfName(m)); const ab=await r.arrayBuffer();
         const buf=await AE.ac.decodeAudioData(ab.slice(0)); AE.buf.set(m,buf);
       }catch(e){}
-      AE.loading++; if(AE.loading%5===0||AE.loading===AE.total) badge('در حال بارگذاری پیانو… '+AE.loading+'/'+AE.total);
+      AE.loading++; if(AE.loading%5===0||AE.loading===AE.total) badge(tr('loadingPiano')(AE.loading,AE.total));
     }));
     AE.ready = AE.buf.size>0;
-    badge(AE.ready ? 'پیانو آماده ✓' : 'بارگذاری نشد — سینت جایگزین');
+    badge(AE.ready ? tr('pianoReady') : tr('pianoFailed'));
     setTimeout(()=>badge(''), 1600);
   }
   function pickSample(m){ let best=null,bd=999; for(const k of AE.buf.keys()){ const d=Math.abs(k-m); if(d<bd){bd=d;best=k;} } return best; }
@@ -428,7 +514,7 @@
         let tw=ctx.measureText(name).width;
         if (tw > w-3){ fs=Math.max(7, fs*(w-3)/tw); ctx.font='700 '+fs.toFixed(1)+'px ui-sans-serif,system-ui,sans-serif'; tw=ctx.measureText(name).width; }
         if (tw <= w-2 && (y1-y0) > fs+4){
-          const cyName=Math.max(y0+fs/2+1, Math.min(y1-fs/2-1, (yt+yb)/2));
+          const cyName=Math.max(y0+fs/2+1, Math.min(y1-fs/2-1, yt+fs/2+3));
           ctx.save();
           ctx.textAlign='center'; ctx.textBaseline='middle';
           ctx.fillStyle = lum(col)>0.62 ? 'rgba(18,14,8,.9)' : 'rgba(255,255,255,.95)';
@@ -575,7 +661,7 @@
   // ---------- files ----------
   function loadBuffer(buf,name){
     const parsed=parseMidi(buf);
-    if(!parsed.notes.length) throw new Error('هیچ نُتی پیدا نشد');
+    if(!parsed.notes.length) throw new Error(tr('noNotes'));
     track=parsed; document.getElementById('name').textContent=name||'MIDI';
     const _h=document.getElementById('hint'); if(_h) _h.style.display='none';
     for(const k in press) delete press[k];
@@ -583,7 +669,7 @@
   }
   async function loadFile(file){
     try{ const buf=await file.arrayBuffer(); loadBuffer(buf,file.name); }
-    catch(e){ alert('خطا در خواندن فایل: '+e.message); }
+    catch(e){ alert(tr('readError')(e.message)); }
   }
 
   // ---------- video export ----------
@@ -597,25 +683,25 @@
   }
   function startExport(){
     if(exporting) return;
-    if(!window.MediaRecorder){ badge('مرورگر از ضبط ویدیو پشتیبانی نمی‌کند'); setTimeout(()=>badge(''),1800); return; }
+    if(!window.MediaRecorder){ badge(tr('exportNoRec')); setTimeout(()=>badge(''),1800); return; }
     ensureAudio();
     if(AE.ac.state==='suspended') AE.ac.resume();
     const mime=pickMime();
-    if(!mime){ badge('ضبط ویدیو پشتیبانی نمی‌شود'); setTimeout(()=>badge(''),1800); return; }
+    if(!mime){ badge(tr('exportNoSup')); setTimeout(()=>badge(''),1800); return; }
     exportMime=mime;
     const vStream=cvs.captureStream(60);
     const aTracks=AE.cap.stream.getAudioTracks();
     const combined=new MediaStream([...vStream.getVideoTracks(), ...aTracks]);
     exportChunks=[];
     try{ mediaRecorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:12000000,audioBitsPerSecond:192000}); }
-    catch(e){ badge('خطا در ضبط: '+e.message); setTimeout(()=>badge(''),2500); return; }
+    catch(e){ badge(tr('exportErr')(e.message)); setTimeout(()=>badge(''),2500); return; }
     mediaRecorder.ondataavailable=e=>{ if(e.data && e.data.size>0) exportChunks.push(e.data); };
     mediaRecorder.onstop=()=>{ saveExport(); };
     exporting=true;
     document.getElementById('exportBtn').classList.add('on');
     offset=0; seekTo(0); startWall=performance.now(); setPlaying(true);
     mediaRecorder.start(200);
-    badge('در حال ضبط ویدیو… ('+(exportMime.includes('mp4')?'MP4':'WebM')+') — صبر کن تا آخر آهنگ');
+    badge(tr('recording')(exportMime.includes('mp4')?'MP4':'WebM'));
   }
   function finishExport(){
     if(!exporting) return;
@@ -633,7 +719,7 @@
     a.href=url; a.download=nm+'.'+ext;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),5000);
-    badge('ویدیو ذخیره شد ✓ ('+ext+')'); setTimeout(()=>badge(''),1800);
+    badge(tr('videoSaved')(ext)); setTimeout(()=>badge(''),1800);
   }
 
   // ---------- wiring ----------
@@ -650,22 +736,57 @@
   const themeDD=document.getElementById('themeDD'), themeBtn=document.getElementById('themeBtn'),
         themeMenu=document.getElementById('themeMenu'), themeLabel=document.getElementById('themeLabel'),
         themeSw=document.getElementById('themeSw');
-  function themeSwatch(name){ const t=THEMES[name]; return 'linear-gradient(135deg,'+t.bg[0]+' 0%,'+t.palette[0]+' 100%)'; }
-  function capName(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  function themeSwatch(name){ const th=THEMES[name]; return 'linear-gradient(135deg,'+th.bg[0]+' 0%,'+th.palette[0]+' 100%)'; }
+  function themeLabelOf(k){ return (I18N[lang].themeNames && I18N[lang].themeNames[k]) || (k.charAt(0).toUpperCase()+k.slice(1)); }
+  function applyAccent(a){
+    const r=document.documentElement.style;
+    r.setProperty('--accent', a);
+    r.setProperty('--accent-soft', hexToRgbaJs(a,.16));
+    r.setProperty('--accent-line', hexToRgbaJs(a,.5));
+    r.setProperty('--accent-text', lighten(a,.45));
+  }
   function buildMenu(){
     themeMenu.innerHTML='';
     Object.keys(THEMES).forEach(k=>{
       const b=document.createElement('button');
       b.className='dd-item'+(k===currentThemeName?' active':'');
-      b.innerHTML='<span class="sw" style="background:'+themeSwatch(k)+'"></span><span>'+capName(k)+'</span>';
+      b.innerHTML='<span class="sw" style="background:'+themeSwatch(k)+'"></span><span>'+themeLabelOf(k)+'</span>';
       b.onclick=()=>{ setTheme(k); themeMenu.classList.remove('open'); themeBtn.setAttribute('aria-expanded','false'); };
       themeMenu.appendChild(b);
     });
   }
-  function setTheme(k){ currentThemeName=k; theme=THEMES[k]; themeLabel.textContent=capName(k); themeSw.style.background=themeSwatch(k); buildMenu(); }
+  function setTheme(k){ currentThemeName=k; theme=THEMES[k]; themeLabel.textContent=themeLabelOf(k); themeSw.style.background=themeSwatch(k); applyAccent(theme.accent); buildMenu(); }
   themeBtn.onclick=(e)=>{ e.stopPropagation(); const open=themeMenu.classList.toggle('open'); themeBtn.setAttribute('aria-expanded',open?'true':'false'); };
   document.addEventListener('click',e=>{ if(!themeDD.contains(e.target)){ themeMenu.classList.remove('open'); themeBtn.setAttribute('aria-expanded','false'); } });
-  setTheme('sunset');
+  setTheme(currentThemeName);
+
+  // language
+  function applyLang(l){
+    if(l) lang=l;
+    const s=I18N[lang];
+    document.documentElement.lang=lang;
+    document.documentElement.dir=(lang==='fa')?'rtl':'ltr';
+    $id('openBtn').textContent=s.openMIDI;
+    $id('exportBtn').textContent=s.exportVid;
+    $id('a2mBtn').textContent=s.audioToMidi;
+    $id('dlBtn').textContent=s.downloadMidi;
+    $id('dlBtn').title=s.downloadMidiTip;
+    $id('namesBtn').title=s.noteNamesTip;
+    $id('soundBtn').title=s.muteTip;
+    $id('vol').setAttribute('aria-label',s.volumeLabel);
+    $id('hint').innerHTML=s.hint;
+    $id('dropText').textContent=s.dropText;
+    $id('playBtn').title=s.playTip;
+    $id('langBtn').textContent=s.langBtn;
+    $id('a2mTitle').textContent=s.a2mTitle;
+    $id('a2mDesc').textContent=s.a2mDesc;
+    $id('a2mSpeed').textContent=s.a2mSpeedInit;
+    $id('a2mDropText').textContent=s.a2mDropText;
+    $id('a2mSave').textContent=s.a2mSave;
+    $id('a2mGo').textContent=s.a2mGo;
+    setTheme(currentThemeName);
+  }
+  $id('langBtn').onclick=()=>applyLang(lang==='en'?'fa':'en');
 
   // volume slider
   const volEl=document.getElementById('vol');
@@ -696,10 +817,10 @@
     const el=document.getElementById('a2mSpeed'); if(!el) return;
     try{
       const r=await fetch(A2M_API+'/health',{cache:'no-store'}); const p=await r.json();
-      if(p.device==='cuda'){ el.style.color='#8ee6a8'; el.textContent='⚡ پردازش روی GPU انجام می‌شود — سریع (حدود ۲ برابر سریع‌تر از زمان واقعی).'; }
-      else if(p.device==='cpu'){ el.style.color='#ffb45c'; el.textContent='⚠️ GPU در دسترس نیست؛ روی CPU و کُند است (~۴ برابر زمان صدا).'; }
-      else { el.style.color='#ffb45c'; el.textContent='⚡ سرور آماده است.'; }
-    }catch(e){ el.style.color='#ff8a8a'; el.textContent='⚠️ سروری در دسترس نیست — start_audio2midi.bat را اجرا کن.'; }
+      if(p.device==='cuda'){ el.style.color='#8ee6a8'; el.textContent=tr('gpuFast'); }
+      else if(p.device==='cpu'){ el.style.color='#ffb45c'; el.textContent=tr('cpuSlow'); }
+      else { el.style.color='#ffb45c'; el.textContent=tr('serverReady'); }
+    }catch(e){ el.style.color='#ff8a8a'; el.textContent=tr('serverDown'); }
   }
   document.getElementById('a2mBtn').onclick=()=>{ a2mModal.classList.add('open'); checkSpeed(); };
   document.getElementById('a2mClose').onclick=()=>{ a2mModal.classList.remove('open'); };
@@ -712,7 +833,7 @@
   function pickA2M(f){ a2mPicked=f; a2mName.textContent='📎 '+f.name+'  ('+(f.size/1048576).toFixed(1)+' MB)'; a2mGo.disabled=false; a2mDrop.classList.add('has'); setA2MStatus(''); }
   let a2mPoll=null;
   function stopPoll(){ if(a2mPoll){ clearInterval(a2mPoll); a2mPoll=null; } }
-  function fmtEta(s){ s=Math.round(s); if(s<60) return s+' ثانیه'; const m=Math.floor(s/60), r=s%60; return m+' دقیقه'+(r?(' و '+r+' ثانیه'):''); }
+  function fmtEta(s){ s=Math.round(s); if(s<60) return tr('sec')(s); const m=Math.floor(s/60), r=s%60; return tr('min')(m,r); }
   function startPoll(){
     stopPoll();
     a2mPoll=setInterval(async()=>{
@@ -725,12 +846,12 @@
         if(p.active){
           let msg;
           if(p.total){
-            msg='در حال تبدیل… ('+p.cur+'/'+p.total+')';
-            if(p.eta!=null) msg+=' · حدود '+fmtEta(p.eta)+' باقی';
+            msg=tr('converting')(p.cur,p.total);
+            if(p.eta!=null) msg+=tr('etaLeft')(fmtEta(p.eta));
           } else if(p.est){
-            msg='در حال آماده‌سازی مدل… · این فایل ~'+Math.round(p.aud_sec)+' ثانیه است، حدود '+fmtEta(p.est)+' زمان می‌برد';
-          } else { msg='در حال آماده‌سازی مدل…'; }
-          setA2MStatus(msg+' · صفحه را رفرش نکن');
+            msg=tr('preparingEst')(Math.round(p.aud_sec), fmtEta(p.est));
+          } else { msg=tr('preparing'); }
+          setA2MStatus(msg+tr('dontRefresh'));
         }
       }catch(e){}
     }, 900);
@@ -740,15 +861,15 @@
     a2mGo.disabled=true;
     if(a2mBar) a2mBar.classList.add('show');
     if(a2mFill) a2mFill.style.width='3%';
-    setA2MStatus('در حال ارسال فایل…');
+    setA2MStatus(tr('sending'));
     startPoll();
     try{
       const fd=new FormData(); fd.append('audio', a2mPicked, a2mPicked.name);
       const r=await fetch(A2M_API+'/transcribe',{method:'POST',body:fd});
-      if(!r.ok){ let t=await r.text(); throw new Error('سرور: '+r.status+' '+t.slice(0,180)); }
+      if(!r.ok){ let txt=await r.text(); throw new Error('HTTP '+r.status+' '+txt.slice(0,180)); }
       const ab=await r.arrayBuffer();
       const parsed=parseMidi(ab);
-      if(!parsed.notes.length) throw new Error('نُتی استخراج نشد');
+      if(!parsed.notes.length) throw new Error(tr('noNotes'));
       if(a2mFill) a2mFill.style.width='100%';
       a2mLastBlob=new Blob([ab],{type:'audio/midi'});
       a2mLastName=a2mPicked.name.replace(/\.[^.]+$/,'');
@@ -759,10 +880,10 @@
       { const _h=document.getElementById('hint'); if(_h) _h.style.display='none'; }
       for(const k in press) delete press[k];
       seekTo(0); nextIdx=0; setPlaying(true);
-      setA2MStatus('✅ تبدیل شد! ('+parsed.notes.length+' نُت)','ok');
+      setA2MStatus(tr('converted')(parsed.notes.length),'ok');
       setTimeout(()=>{ a2mModal.classList.remove('open'); a2mBar.classList.remove('show'); }, 900);
     }catch(e){
-      setA2MStatus('❌ '+e.message+' — مطمئن شو سرور روشن است (start_audio2midi.bat)','err');
+      setA2MStatus(tr('failed')(e.message),'err');
     }finally{ stopPoll(); a2mGo.disabled=false; }
   };
   document.getElementById('seek').oninput=e=>{ seekTo(parseFloat(e.target.value)*track.total); if(playing) startWall=performance.now(); };
@@ -775,6 +896,7 @@
   ['pointerdown','keydown'].forEach(ev=>window.addEventListener(ev,()=>{ if(playing&&AE.ac&&AE.ac.state==='suspended') AE.ac.resume(); },{once:false}));
 
   // ---------- go ----------
+  applyLang('en');
   resize(); seekTo(0); requestAnimationFrame(frame);
 })();
 </script>

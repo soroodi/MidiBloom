@@ -17,7 +17,8 @@
 - **GPU accelerated** — automatically uses an NVIDIA GPU (CUDA) when available (~2× faster than real-time); falls back to CPU.
 - **Download the generated MIDI** straight from the page.
 - **Export video** — record the animation (with audio) to an MP4/WebM directly in the browser.
-- **Themes, volume slider, note-name toggle.**
+- **Themes that recolor the whole UI** (Dark, Sunset, Neon, Ocean, Mono) + volume slider + note-name toggle.
+- **Bilingual UI** — English & فارسی (English by default), switchable in-app.
 - **100% local & private** — no uploads, no accounts, no servers in the cloud.
 
 ---
