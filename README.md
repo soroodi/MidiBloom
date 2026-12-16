@@ -205,4 +205,4 @@ LICENSE               # MIT
 
 ---
 
-<p align="center">Made with ❤️ for players · ساخته‌شده با ❤️ برای نوازنده‌ها</p>
+<p align="center">Made with ❤️ for pianists · ساخته‌شده با ❤️ برای نوازندگان</p>
