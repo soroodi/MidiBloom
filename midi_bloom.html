@@ -133,7 +133,7 @@
 <body>
 <div id="app">
   <header>
-    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v9</small></div>
+    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v10</small></div>
     <div class="spacer"></div>
     <button class="primary" id="openBtn">Open MIDI</button>
     <input type="file" id="file" class="file-input" accept=".mid,.midi,audio/midi">
@@ -1020,6 +1020,36 @@
   }
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+
+  // click / drag the on-screen keyboard to play
+  let ptrNote=null;
+  function keyAt(x,y){
+    if(y<kbTop) return null;
+    const hh=kbH*0.62;
+    for(let p=LOW;p<=HIGH;p++){ const g=WX[p]; if(g && !g.white && y<=kbTop+hh && x>=g.x && x<g.x+g.w) return p; }
+    for(let p=LOW;p<=HIGH;p++){ const g=WX[p]; if(g && g.white && x>=g.x && x<g.x+g.w) return p; }
+    return null;
+  }
+  function ptrDown(e){
+    const r=cvs.getBoundingClientRect();
+    const p=keyAt(e.clientX-r.left, e.clientY-r.top); if(p==null) return;
+    e.preventDefault();
+    if(ptrNote!=null && ptrNote!==p) liveOff(ptrNote);
+    ptrNote=p; liveOn(p,0.9);
+    if(cvs.setPointerCapture) try{ cvs.setPointerCapture(e.pointerId); }catch(_){}
+  }
+  function ptrMove(e){
+    const r=cvs.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    if(ptrNote==null){ cvs.style.cursor = (y>=kbTop)?'pointer':'default'; return; }
+    const p=keyAt(x,y);
+    if(p!==ptrNote){ if(ptrNote!=null) liveOff(ptrNote); ptrNote=p; if(p!=null) liveOn(p,0.9); }
+  }
+  function ptrUp(){ if(ptrNote!=null){ liveOff(ptrNote); ptrNote=null; } }
+  cvs.addEventListener('pointerdown', ptrDown);
+  cvs.addEventListener('pointermove', ptrMove);
+  window.addEventListener('pointerup', ptrUp);
+  window.addEventListener('pointercancel', ptrUp);
   ['dragenter','dragover'].forEach(ev=>window.addEventListener(ev,e=>{ e.preventDefault(); document.body.classList.add('drag'); }));
   ['dragleave','drop'].forEach(ev=>window.addEventListener(ev,e=>{ e.preventDefault(); if(ev==='drop'||e.target===document.documentElement) document.body.classList.remove('drag'); }));
   window.addEventListener('drop',e=>{ e.preventDefault(); document.body.classList.remove('drag'); const f=e.dataTransfer.files[0]; if(f) loadFile(f); });

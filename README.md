@@ -19,7 +19,7 @@
 ## ✨ Features
 
 - **Synthesia-style visualizer** — 88-key piano with falling notes, glowing keys, particles and note names.
-- **🎹 MIDI controller support** — connect **any** MIDI keyboard/controller (Web MIDI): play it live in the app, and use it in Practice mode. Also playable with your laptop keyboard (two octaves, octave shift).
+- **🎹 MIDI controller support** — connect **any** MIDI keyboard/controller (Web MIDI): play it live in the app, and use it in Practice mode. Also playable with your laptop keyboard or by **clicking / tapping the on-screen keys** (two octaves, octave shift).
 - **Practice / Learn mode** — the song pauses at every note/chord and waits until you play the right keys:
   - 🎚️ green outline = keys to play · **green flash = correct** · **red flash = wrong**
   - 🔁 **Repeat** on a wrong note (rewinds so you can retry the section)
@@ -65,6 +65,7 @@ MidiBloom.bat
 | Download the MIDI | after converting, click **💾 Download MIDI** in the Audio→MIDI panel |
 | **Play with a MIDI controller** | plug in any MIDI keyboard/controller and play |
 | Play live (laptop) | your keyboard (see shortcuts below) |
+| Play a single note | **click / drag** across the on-screen piano keys |
 | Practice mode | **🎯 Practice** — the song waits for the right keys. **🔁 Repeat** and **⏭️ Skip** appear only in this mode. |
 | Export a video | **🎥 Export** (records the animation + audio) |
 | Toggle note names | **ABC** button |
@@ -132,7 +133,7 @@ LICENSE               # MIT
 ### ✨ امکانات
 
 - **ویژوالایزر سبک Synthesia** — پیانوی ۸۸ کلید با نُت‌های ریزشونده، کلیدهای نورانی، ذرات و نام نُت‌ها.
-- **🎹 پشتیبانی از MIDI controller** — **هر** کیبورد یا کنترلر MIDI را وصل کن (Web MIDI) و زنده بنواز؛ در حالت تمرین هم استفاده می‌شود. با کیبورد لپ‌تاپ هم می‌توانی بنوازی (دو اکتاو + تعویض اکتاو).
+- **🎹 پشتیبانی از MIDI controller** — **هر** کیبورد یا کنترلر MIDI را وصل کن (Web MIDI) و زنده بنواز؛ در حالت تمرین هم استفاده می‌شود. با کیبورد لپ‌تاپ یا **کلیک روی کلیدهای روی صفحه** هم می‌توانی بنوازی (دو اکتاو + تعویض اکتاو).
 - **حالت تمرین / Learn** — آهنگ در هر نُت/آکورد می‌ایستد و منتظر می‌ماند تا کلیدهای درست را بزنی:
   - 🎚️ قاب سبز = کلیدهایی که باید بزنی · **فلش سبز = درست** · **فلش سرخ = اشتباه**
   - 🔁 **Repeat** روی نُت اشتباه (همان بخش تکرار می‌شود)
@@ -171,6 +172,7 @@ LICENSE               # MIT
 | صدا → MIDI | **🎵 صدا→MIDI** → انتخاب فایل → **Convert** |
 | دانلود MIDI | بعد از تبدیل، دکمه‌ی **💾 Download MIDI** در پنل |
 | **نوازندگی با MIDI controller** | هر کیبورد/کنترلر MIDI را وصل کن و بنواز |
+| پخش یک نُت | روی کلیدهای پیانو **کلیک** کن (یا بکش) |
 | نوازندگی با کیبورد لپ‌تاپ | با کلیدها (جدول پایین) |
 | حالت تمرین | **🎯 Practice** — آهنگ منتظر نُتِ درست می‌ماند. **🔁 Repeat** و **⏭️ Skip** فقط در این حالت دیده می‌شوند. |
 | خروجی ویدیو | **🎥 Export** |
