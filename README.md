@@ -4,7 +4,6 @@
 > Drop a `.mid` to watch falling notes glow on an 88-key piano, or drop an audio file and let a neural network transcribe it into MIDI. Runs entirely on your machine.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows-blue)
 
 ![midi bloom](docs/screenshot.jpg)
 
