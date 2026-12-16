@@ -9,6 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![MIDI input](https://img.shields.io/badge/MIDI%20controller-supported-6cf)
 ![MIDI input](https://img.shields.io/badge/laptop%20keyboard-supported-6cf)
+![Cross-platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-brightgreen)
 
 ![midi bloom](docs/screenshot.jpg)
 
@@ -30,12 +31,13 @@
 - **Export video** — record the animation (with audio) to an MP4/WebM directly in the browser.
 - **Themes that recolor the whole UI** (Dark, Sunset, Neon, Ocean, Mono) + volume slider + note-name toggle.
 - **Bilingual UI** — English & فارسی (English by default), switchable in-app.
+- **🌍 Cross-platform** — the app is a web page, so it runs on **Windows, macOS and Linux** in any modern browser. The one-click launcher is for Windows; on macOS/Linux start it with `python transcribe_server.py`.
 - **100% local & private** — no uploads, no accounts, no cloud servers.
 
 ## ✅ Requirements
 
-- **Windows 10/11**
-- **Python 3.12 – 3.14** (added to `PATH`, or installed via the `py` launcher)
+- **OS:** any — **Windows, macOS or Linux** (the app runs in the browser; the one-click `MidiBloom.bat` is for Windows, on macOS/Linux run `python transcribe_server.py`)
+- **Python 3.12 – 3.14** (for the audio→MIDI server; added to `PATH`, or via the `py` launcher)
 - Internet **for the first run only** (downloads PyTorch + the model)
 - *Optional:* an NVIDIA GPU (much faster audio→MIDI)
 - *Optional:* any **MIDI controller** (USB MIDI) for live play & practice
@@ -92,6 +94,7 @@ Browser (midi_bloom.html)
 ```
 
 - **Visualizer:** vanilla JS + `<canvas>`; MIDI is parsed client-side.
+- **Piano sound:** a sampled grand piano is streamed on first use; until it finishes loading the app stays **silent** and shows a **“Loading piano…”** message (no synthetic fallback).
 - **Live input:** [Web MIDI API](https://developer.mozilla.org/docs/Web/API/Web_MIDI_API) (MIDI controllers) + a QWERTY keyboard fallback.
 - **Transcription:** [piano_transcription_inference](https://github.com/qiuqiangkong/piano_transcription_inference) by Qiuqiang Kong (high-resolution piano transcription with pedals).
 - **Server:** Flask (local only, `127.0.0.1`).
@@ -141,12 +144,13 @@ LICENSE               # MIT
 - **خروجی ویدیو** — ضبط انیمیشن (همراه صدا) به MP4/WebM در همان مرورگر.
 - **تم‌ها که کل رابط را رنگی می‌کنند** (Dark، Sunset، Neon، Ocean، Mono) + اسلایدر صدا + نمایش/مخفی نام نُت‌ها.
 - **رابط دوزبانه** — انگلیسی و فارسی (پیش‌فرض انگلیسی)، قابل تعویض داخل برنامه.
+- **🌍 کراس‌پلتفرم** — برنامه یک صفحه‌ی وب است، پس روی **ویندوز، مک و لینوکس** در هر مرورگر مدرن اجرا می‌شود. لانچرِ یک‌کلیکی برای ویندوز است؛ در مک/لینوکس با `python transcribe_server.py` اجرا کن.
 - **۱۰۰٪ محلی و خصوصی** — بدون آپلود، بدون اکانت، بدون سرور ابری.
 
 ### ✅ پیش‌نیازها
 
-- **ویندوز ۱۰/۱۱**
-- **Python 3.12 تا 3.14** (در `PATH` یا از طریق `py`)
+- **سیستم‌عامل:** هر چیزی — **ویندوز، مک یا لینوکس** (برنامه در مرورگر اجرا می‌شود؛ لانچرِ یک‌کلیکی `MidiBloom.bat` برای ویندوز است و در مک/لینوکس با `python transcribe_server.py` اجرا کن)
+- **Python 3.12 تا 3.14** (برای سرورِ صدا→MIDI؛ در `PATH` یا از طریق `py`)
 - اینترنت **فقط برای بار اول** (دانلود PyTorch + مدل)
 - *اختیاری:* کارت گرافیک NVIDIA (برای تبدیل سریع‌تر)
 - *اختیاری:* یک **MIDI controller** (USB MIDI) برای نوازندگی زنده و تمرین
@@ -194,6 +198,8 @@ LICENSE               # MIT
                               ├─ piano_transcription_inference (CRNN با PyTorch)
                               └─ خروجی فایل .mid
 ```
+
+- **صدای پیانو:** یک پیانوی سمپل‌شده بار اول دریافت می‌شود؛ تا آماده‌شدن، برنامه **ساکت** است و پیغام **«در حال بارگذاری پیانو…»** نمایش داده می‌شود (بدون صدای سینت).
 
 ### ⚠️ نکته‌ی دقت
 
