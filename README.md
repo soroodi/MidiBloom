@@ -59,7 +59,7 @@ MidiBloom.bat
 | Download the MIDI | **💾 MIDI** button (enabled after a conversion) |
 | Export a video | **🎥 Export** (records the animation + audio) |
 | Play live | MIDI controller, or laptop keys: `Z X C V B N M` (white) / `S D G H J` (black); `Q W E R T Y U` = next octave; `←` `→` change octave |
-| Practice mode | **🎯 Practice** — the song stops at each note/chord and waits for the right keys |
+| Practice mode | **🎯 Practice** — the song stops at each note/chord and waits for the right keys; **🔁 Repeat** rewinds on a wrong note; **⏭️ Skip** skips a hard note (green = correct, red = wrong). The guide also shows the *next* note. |
 | Toggle note names | **ABC** button |
 | Play / pause | **Space** |
 

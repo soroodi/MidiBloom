@@ -133,7 +133,7 @@
 <body>
 <div id="app">
   <header>
-    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v6</small></div>
+    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v7</small></div>
     <div class="spacer"></div>
     <button class="primary" id="openBtn">Open MIDI</button>
     <input type="file" id="file" class="file-input" accept=".mid,.midi,audio/midi">
@@ -145,6 +145,8 @@
     </div>
     <button id="namesBtn" class="on" title="Show note names">ABC</button>
     <button id="practiceBtn" title="Practice: the song waits for the right notes">🎯 Practice</button>
+    <button id="repeatBtn" title="Repeat the section when a wrong note is played">🔁 Repeat</button>
+    <button id="skipBtn" title="Skip this note" disabled>⏭️ Skip</button>
     <button id="exportBtn" title="Export video">🎥 Export</button>
     <button id="a2mBtn" title="Audio to MIDI">🎵 Audio→MIDI</button>
     <button id="dlBtn" title="Download MIDI" disabled>💾 MIDI</button>
@@ -211,6 +213,8 @@
       downloadMidi:'💾 MIDI', downloadMidiTip:'Download MIDI',
       noteNamesTip:'Show note names', muteTip:'Mute / unmute', volumeLabel:'Volume',
       practice:'🎯 Practice', practiceTip:'Practice: the song waits for the right notes', learnPrompt:'Play: ',
+      repeat:'🔁 Repeat', repeatTip:'Repeat the section when a wrong note is played',
+      skip:'⏭️ Skip', skipTip:'Skip this note', nextPrompt:'next: ',
       hint:'To start, open a <b>.mid</b> file or use “🎵 Audio→MIDI”',
       dropText:'Drop a MIDI file here', playTip:'Play / pause (Space)',
       langBtn:'فا',
@@ -248,6 +252,8 @@
       downloadMidi:'💾 MIDI', downloadMidiTip:'دانلود MIDI',
       noteNamesTip:'نمایش نام نُت‌ها', muteTip:'قطع/وصل صدا', volumeLabel:'بلندی صدا',
       practice:'🎯 تمرین', practiceTip:'تمرین: آهنگ منتظر زدنِ نُت درست می‌مونه', learnPrompt:'بنواز: ',
+      repeat:'🔁 تکرار', repeatTip:'اگر نُت اشتباه بزنی، همون بخش تکرار شه',
+      skip:'⏭️ رد کن', skipTip:'ردکردن این نُت', nextPrompt:'بعدی: ',
       hint:'برای شروع، یک فایل <b>.mid</b> باز کن یا از «🎵 صدا→MIDI» استفاده کن',
       dropText:'فایل MIDI را اینجا رها کن', playTip:'پخش/توقف (Space)',
       langBtn:'EN',
@@ -470,6 +476,7 @@
   const live={}; const liveRaw=new Set();
   let keyboardOctave=4; const keyHeld={};
   let practice=false, pWaiting=false, pIdx=0, pSatisfied=new Set(), events=[];
+  let pRepeat=false; const keyFlash={}; const GREEN='#3fd68a', RED='#ff5b5b';
   const KEYMAP={'KeyZ':0,'KeyS':1,'KeyX':2,'KeyD':3,'KeyC':4,'KeyV':5,'KeyG':6,'KeyB':7,'KeyH':8,'KeyN':9,'KeyJ':10,'KeyM':11,'Comma':12,'KeyL':13,'Period':14,'Semicolon':15,'Slash':16,
     'KeyQ':12,'Digit2':13,'KeyW':14,'Digit3':15,'KeyE':16,'KeyR':17,'Digit5':18,'KeyT':19,'Digit6':20,'KeyY':21,'Digit7':22,'KeyU':23,'KeyI':24};
 
@@ -477,7 +484,11 @@
   function liveOn(note, vel){
     if(note<0||note>127) return;
     ensureAudio(); liveRaw.add(note);
-    if(practice && pWaiting) pSatisfied.add(note);
+    if(practice && pWaiting && events[pIdx]){
+      const ev=events[pIdx];
+      if(ev.pitches.has(note)){ pSatisfied.add(note); keyFlash[note]={col:GREEN, until:performance.now()+350}; }
+      else { keyFlash[note]={col:RED, until:performance.now()+500}; if(pRepeat) rewindTo(ev.t-2); }
+    }
     if(sound) playPiano(note, 1.6, vel||0.8);
   }
   function liveOff(note){ liveRaw.delete(note); }
@@ -510,16 +521,27 @@
   function setPractice(v){
     practice=v;
     document.getElementById('practiceBtn').classList.toggle('on',practice);
-    if(practice) armPractice();
+    if(practice){ armPractice(); }
+    else { pWaiting=false; pSatisfied=new Set(); for(const k in keyFlash) delete keyFlash[k]; }
     const lt=document.getElementById('learnTip'); if(lt) lt.classList.remove('show');
+    const sk=document.getElementById('skipBtn'); if(sk) sk.disabled=!practice;
+  }
+  function rewindTo(sec){
+    offset=Math.max(0,Math.min(track.total,sec)); startWall=performance.now();
+    nextIdx=0; while(nextIdx<track.notes.length && track.notes[nextIdx].start<offset) nextIdx++;
+    pWaiting=false; armPractice();
   }
   function updateLearnTip(){
     const lt=document.getElementById('learnTip'); if(!lt) return;
+    const sk=document.getElementById('skipBtn');
     if(practice && playing && pWaiting && events[pIdx]){
       const names=[...events[pIdx].pitches].sort((a,b)=>a-b).map(noteName).join('  ');
-      lt.textContent=(I18N[lang].learnPrompt||'')+names;
-      lt.classList.add('show');
-    } else lt.classList.remove('show');
+      let txt=(I18N[lang].learnPrompt||'')+names;
+      const nx=events[pIdx+1];
+      if(nx) txt+='    ·    '+(I18N[lang].nextPrompt||'next: ')+[...nx.pitches].sort((a,b)=>a-b).map(noteName).join(' ');
+      lt.textContent=txt; lt.classList.add('show');
+      if(sk) sk.disabled=false;
+    } else { lt.classList.remove('show'); if(sk) sk.disabled=true; }
   }
 
   // ---------- layout ----------
@@ -645,10 +667,10 @@
       ctx.restore();
     }
 
-    // practice target highlight (pulsing outline on keys to play)
+    // practice: target keys (green, pulsing) + right/wrong feedback flash
     if(practice && pWaiting && events[pIdx]){
       const pulse=0.5+0.5*Math.sin(performance.now()/220);
-      ctx.save(); ctx.lineWidth=3; ctx.strokeStyle=theme.accent; ctx.shadowColor=theme.accent; ctx.shadowBlur=14;
+      ctx.save(); ctx.lineWidth=3; ctx.strokeStyle=GREEN; ctx.shadowColor=GREEN; ctx.shadowBlur=16;
       for(const p of events[pIdx].pitches){
         const geo=WX[p]; if(!geo) continue;
         const hh=geo.white?kbH:kbH*0.62;
@@ -656,6 +678,15 @@
         rr(geo.x+2, kbTop+2, geo.w-4, hh-6, 6); ctx.stroke();
       }
       ctx.restore();
+    }
+    { const nowp=performance.now();
+      for(const k in keyFlash){
+        const f=keyFlash[k]; if(f.until<nowp){ delete keyFlash[k]; continue; }
+        const geo=WX[+k]; if(!geo) continue;
+        const hh=geo.white?kbH:kbH*0.62;
+        ctx.save(); ctx.lineWidth=3; ctx.strokeStyle=f.col; ctx.shadowColor=f.col; ctx.shadowBlur=14;
+        rr(geo.x+2, kbTop+2, geo.w-4, hh-6, 6); ctx.stroke(); ctx.restore();
+      }
     }
 
     // particles
@@ -699,7 +730,7 @@
     }
     const dt=Math.min(0.05,Math.max(0,(t-lastT)));
     // trigger audio for notes crossed since last frame (not while practice is waiting)
-    if(playing && !pWaiting){
+    if(playing && !(practice && pWaiting)){
       while(nextIdx<track.notes.length && track.notes[nextIdx].start<=t){
         const n=track.notes[nextIdx];
         if(n.start>=t-dt-0.02){ if(sound) playPiano(n.note,n.dur,n.vel); spawnParticles(n); }
@@ -829,6 +860,8 @@
   document.getElementById('exportBtn').onclick=startExport;
   document.getElementById('namesBtn').onclick=e=>{ showNames=!showNames; e.currentTarget.classList.toggle('on',showNames); };
   document.getElementById('practiceBtn').onclick=()=>setPractice(!practice);
+  document.getElementById('repeatBtn').onclick=e=>{ pRepeat=!pRepeat; e.currentTarget.classList.toggle('on',pRepeat); };
+  document.getElementById('skipBtn').onclick=()=>{ if(practice && pWaiting){ pIdx++; pWaiting=false; pSatisfied=new Set(); } };
 
   // theme dropdown
   const themeDD=document.getElementById('themeDD'), themeBtn=document.getElementById('themeBtn'),
@@ -872,6 +905,10 @@
     $id('namesBtn').title=s.noteNamesTip;
     $id('practiceBtn').textContent=s.practice;
     $id('practiceBtn').title=s.practiceTip;
+    $id('repeatBtn').textContent=s.repeat;
+    $id('repeatBtn').title=s.repeatTip;
+    $id('skipBtn').textContent=s.skip;
+    $id('skipBtn').title=s.skipTip;
     $id('soundBtn').title=s.muteTip;
     $id('vol').setAttribute('aria-label',s.volumeLabel);
     $id('hint').innerHTML=s.hint;
