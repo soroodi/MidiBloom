@@ -59,6 +59,11 @@
     text-align:center;color:var(--dim);font-size:15px;line-height:2;pointer-events:none;
     padding:24px;z-index:6}
   #hint b{color:var(--txt)}
+  #learnTip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20% + 18px);
+    background:rgba(0,0,0,.62);border:1px solid var(--accent-line);color:var(--accent-text);
+    padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:7;
+    display:none;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  #learnTip.show{display:block}
   .transport{
     display:flex;align-items:center;gap:12px;padding:10px 16px;
     background:var(--card);border-top:1px solid var(--line);
@@ -128,7 +133,7 @@
 <body>
 <div id="app">
   <header>
-    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v5</small></div>
+    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v6</small></div>
     <div class="spacer"></div>
     <button class="primary" id="openBtn">Open MIDI</button>
     <input type="file" id="file" class="file-input" accept=".mid,.midi,audio/midi">
@@ -139,6 +144,7 @@
       <div class="dd-menu" id="themeMenu" role="listbox"></div>
     </div>
     <button id="namesBtn" class="on" title="Show note names">ABC</button>
+    <button id="practiceBtn" title="Practice: the song waits for the right notes">🎯 Practice</button>
     <button id="exportBtn" title="Export video">🎥 Export</button>
     <button id="a2mBtn" title="Audio to MIDI">🎵 Audio→MIDI</button>
     <button id="dlBtn" title="Download MIDI" disabled>💾 MIDI</button>
@@ -150,6 +156,7 @@
     <canvas id="c"></canvas>
     <div id="badge"></div>
     <div id="hint">To start, open a <b>.mid</b> file or use “🎵 Audio→MIDI”</div>
+    <div id="learnTip"></div>
     <div id="drop"><span id="dropText">Drop a MIDI file here</span></div>
   </main>
 
@@ -203,6 +210,7 @@
       openMIDI:'Open MIDI', exportVid:'🎥 Export', audioToMidi:'🎵 Audio→MIDI',
       downloadMidi:'💾 MIDI', downloadMidiTip:'Download MIDI',
       noteNamesTip:'Show note names', muteTip:'Mute / unmute', volumeLabel:'Volume',
+      practice:'🎯 Practice', practiceTip:'Practice: the song waits for the right notes', learnPrompt:'Play: ',
       hint:'To start, open a <b>.mid</b> file or use “🎵 Audio→MIDI”',
       dropText:'Drop a MIDI file here', playTip:'Play / pause (Space)',
       langBtn:'فا',
@@ -239,6 +247,7 @@
       openMIDI:'باز کردن MIDI', exportVid:'🎥 خروجی', audioToMidi:'🎵 صدا→MIDI',
       downloadMidi:'💾 MIDI', downloadMidiTip:'دانلود MIDI',
       noteNamesTip:'نمایش نام نُت‌ها', muteTip:'قطع/وصل صدا', volumeLabel:'بلندی صدا',
+      practice:'🎯 تمرین', practiceTip:'تمرین: آهنگ منتظر زدنِ نُت درست می‌مونه', learnPrompt:'بنواز: ',
       hint:'برای شروع، یک فایل <b>.mid</b> باز کن یا از «🎵 صدا→MIDI» استفاده کن',
       dropText:'فایل MIDI را اینجا رها کن', playTip:'پخش/توقف (Space)',
       langBtn:'EN',
@@ -457,6 +466,62 @@
   const press={};       // pitch -> 0..1 press amount
   const particles=[];   // {x,y,vx,vy,life,max,col}
 
+  // live input (MIDI controller + laptop keyboard) and practice mode
+  const live={}; const liveRaw=new Set();
+  let keyboardOctave=4; const keyHeld={};
+  let practice=false, pWaiting=false, pIdx=0, pSatisfied=new Set(), events=[];
+  const KEYMAP={'KeyZ':0,'KeyS':1,'KeyX':2,'KeyD':3,'KeyC':4,'KeyV':5,'KeyG':6,'KeyB':7,'KeyH':8,'KeyN':9,'KeyJ':10,'KeyM':11,'Comma':12,'KeyL':13,'Period':14,'Semicolon':15,'Slash':16,
+    'KeyQ':12,'Digit2':13,'KeyW':14,'Digit3':15,'KeyE':16,'KeyR':17,'Digit5':18,'KeyT':19,'Digit6':20,'KeyY':21,'Digit7':22,'KeyU':23,'KeyI':24};
+
+  function noteAt(off){ return keyboardOctave*12 + 12 + off; }
+  function liveOn(note, vel){
+    if(note<0||note>127) return;
+    ensureAudio(); liveRaw.add(note);
+    if(practice && pWaiting) pSatisfied.add(note);
+    if(sound) playPiano(note, 1.6, vel||0.8);
+  }
+  function liveOff(note){ liveRaw.delete(note); }
+  function onMidiMessage(m){
+    const d=m.data, cmd=d[0]&0xF0, n=d[1], v=d[2];
+    if(cmd===0x90 && v>0) liveOn(n, v/127);
+    else if(cmd===0x80 || (cmd===0x90 && v===0)) liveOff(n);
+  }
+  async function initMidi(){
+    if(!navigator.requestMIDIAccess) return;
+    try{
+      const access=await navigator.requestMIDIAccess();
+      const bind=()=>{ access.inputs.forEach(inp=>{ inp.onmidimessage=onMidiMessage; }); };
+      bind(); access.onstatechange=bind;
+    }catch(e){}
+  }
+  function computeEvents(notes){
+    const arr=notes.slice().sort((a,b)=>a.start-b.start);
+    const ev=[]; let cur=null;
+    for(const n of arr){
+      if(!cur || n.start-cur.t>0.045){ cur={t:n.start, pitches:new Set()}; ev.push(cur); }
+      cur.pitches.add(n.note);
+    }
+    return ev;
+  }
+  function armPractice(){
+    pSatisfied=new Set(); pWaiting=false; pIdx=0;
+    while(pIdx<events.length && events[pIdx].t < offset-0.02) pIdx++;
+  }
+  function setPractice(v){
+    practice=v;
+    document.getElementById('practiceBtn').classList.toggle('on',practice);
+    if(practice) armPractice();
+    const lt=document.getElementById('learnTip'); if(lt) lt.classList.remove('show');
+  }
+  function updateLearnTip(){
+    const lt=document.getElementById('learnTip'); if(!lt) return;
+    if(practice && playing && pWaiting && events[pIdx]){
+      const names=[...events[pIdx].pitches].sort((a,b)=>a-b).map(noteName).join('  ');
+      lt.textContent=(I18N[lang].learnPrompt||'')+names;
+      lt.classList.add('show');
+    } else lt.classList.remove('show');
+  }
+
   // ---------- layout ----------
   function resize(){
     DPR=Math.min(window.devicePixelRatio||1,2);
@@ -532,8 +597,8 @@
     // white keys (with a pressed-down look)
     for(let p=LOW;p<=HIGH;p++){
       const geo=WX[p]; if(!geo.white) continue;
-      const x=geo.x, w=geo.w, pr=press[p]||0, sink=pr*9;
-      const col=theme.palette[(pressColor[p]||0)%theme.palette.length];
+      const x=geo.x, w=geo.w, lp=live[p]||0, pp=press[p]||0, pr=Math.max(pp,lp), sink=pr*9;
+      const col=(lp>pp) ? theme.accent : theme.palette[(pressColor[p]||0)%theme.palette.length];
       const grd=ctx.createLinearGradient(0,kbTop,0,H);
       grd.addColorStop(0,'#ffffff'); grd.addColorStop(0.12,'#f2f3f7'); grd.addColorStop(1,theme.white);
       ctx.fillStyle=grd; ctx.fillRect(x+0.5, kbTop+sink, w-1, kbH-sink);
@@ -553,8 +618,8 @@
     // black keys
     for(let p=LOW;p<=HIGH;p++){
       const geo=WX[p]; if(geo.white) continue;
-      const x=geo.x, w=geo.w, hh=kbH*0.62, pr=press[p]||0, sink=pr*7;
-      const col=theme.palette[(pressColor[p]||0)%theme.palette.length];
+      const x=geo.x, w=geo.w, hh=kbH*0.62, lp=live[p]||0, pp=press[p]||0, pr=Math.max(pp,lp), sink=pr*7;
+      const col=(lp>pp) ? theme.accent : theme.palette[(pressColor[p]||0)%theme.palette.length];
       if(pr>0.02){ ctx.fillStyle=`rgba(0,0,0,${0.6*pr})`; rr(x, kbTop, w, sink+4, 3); ctx.fill(); }
       const grd=ctx.createLinearGradient(0,kbTop,0,kbTop+hh);
       grd.addColorStop(0,'#43464f'); grd.addColorStop(1,theme.black);
@@ -567,15 +632,29 @@
       ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.lineWidth=1; ctx.strokeRect(x+0.5, kbTop+sink, w-1, hh-sink);
     }
 
-    // glow above active keys
-    for(let p in press){
-      const pr=press[p]; if(pr<0.05) continue;
+    // glow above active keys (playback + live input)
+    const glowKeys=new Set([...Object.keys(press), ...Object.keys(live)]);
+    for(const pk of glowKeys){
+      const p=+pk; const pr=Math.max(press[p]||0, live[p]||0); if(pr<0.05) continue;
       const geo=WX[p]; if(!geo) continue;
-      const col=theme.palette[(pressColor[p]||0)%theme.palette.length];
+      const col=((live[p]||0)>(press[p]||0)) ? theme.accent : theme.palette[(pressColor[p]||0)%theme.palette.length];
       ctx.save(); ctx.globalCompositeOperation='lighter';
       const sky=ctx.createLinearGradient(0,kbTop-70,0,kbTop);
       sky.addColorStop(0,hexA(col,0)); sky.addColorStop(1,hexA(col,0.28*pr));
       ctx.fillStyle=sky; ctx.fillRect(geo.x, kbTop-70, geo.w, 70);
+      ctx.restore();
+    }
+
+    // practice target highlight (pulsing outline on keys to play)
+    if(practice && pWaiting && events[pIdx]){
+      const pulse=0.5+0.5*Math.sin(performance.now()/220);
+      ctx.save(); ctx.lineWidth=3; ctx.strokeStyle=theme.accent; ctx.shadowColor=theme.accent; ctx.shadowBlur=14;
+      for(const p of events[pIdx].pitches){
+        const geo=WX[p]; if(!geo) continue;
+        const hh=geo.white?kbH:kbH*0.62;
+        ctx.globalAlpha=0.45+0.55*pulse;
+        rr(geo.x+2, kbTop+2, geo.w-4, hh-6, 6); ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -595,6 +674,7 @@
   function seekTo(sec){
     offset=Math.max(0,Math.min(track.total,sec)); startWall=performance.now();
     nextIdx=0; while(nextIdx<track.notes.length && track.notes[nextIdx].start<offset) nextIdx++;
+    if(practice) armPractice();
   }
   function setPlaying(v){
     if(v){ ensureAudio(); if(AE.ac&&AE.ac.state==='suspended') AE.ac.resume(); startWall=performance.now(); }
@@ -605,9 +685,21 @@
   let lastT=0;
   function frame(){
     t=now();
+    // practice mode: freeze at the next note/chord until the right keys are played
+    if(practice && playing && events.length){
+      const ev=events[pIdx];
+      if(ev){
+        if(!pWaiting && t>=ev.t-0.001){ pWaiting=true; pSatisfied=new Set(); }
+        if(pWaiting){
+          offset=ev.t; startWall=performance.now(); t=ev.t;
+          let ok=true; for(const p of ev.pitches){ if(!pSatisfied.has(p)){ ok=false; break; } }
+          if(ok){ pWaiting=false; pIdx++; }
+        }
+      }
+    }
     const dt=Math.min(0.05,Math.max(0,(t-lastT)));
-    // trigger audio for notes crossed since last frame
-    if(playing){
+    // trigger audio for notes crossed since last frame (not while practice is waiting)
+    if(playing && !pWaiting){
       while(nextIdx<track.notes.length && track.notes[nextIdx].start<=t){
         const n=track.notes[nextIdx];
         if(n.start>=t-dt-0.02){ if(sound) playPiano(n.note,n.dur,n.vel); spawnParticles(n); }
@@ -627,6 +719,9 @@
       if(press[p]<0.004) delete press[p];
     }
     for(const p of act){ if(press[p]==null){ press[p]=0; pressColor[p]=pressColor[p]||0; } }
+    // live key press animation
+    for(const k in live){ const p=+k; const tgt=liveRaw.has(p)?1:0; live[p]+=(tgt-live[p])*(tgt>live[p]?0.6:0.25); if(live[p]<0.004) delete live[p]; }
+    for(const p of liveRaw){ if(live[p]==null) live[p]=0; }
     // particles
     for(let i=particles.length-1;i>=0;i--){
       const pt=particles[i]; pt.x+=pt.vx*dt*60; pt.y+=pt.vy*dt*60; pt.vy+=0.006; pt.life-=1;
@@ -637,6 +732,7 @@
       else { offset=0; seekTo(0); startWall=performance.now(); }
     }
     draw();
+    updateLearnTip();
     // ui
     document.getElementById('cur').textContent=fmt(t);
     document.getElementById('dur').textContent=fmt(track.total);
@@ -663,6 +759,7 @@
     const parsed=parseMidi(buf);
     if(!parsed.notes.length) throw new Error(tr('noNotes'));
     track=parsed; document.getElementById('name').textContent=name||'MIDI';
+    events=computeEvents(parsed.notes); pIdx=0; pWaiting=false; pSatisfied=new Set();
     const _h=document.getElementById('hint'); if(_h) _h.style.display='none';
     for(const k in press) delete press[k];
     setPlaying(false); offset=0; seekTo(0); nextIdx=0; setPlaying(true);
@@ -731,6 +828,7 @@
   document.getElementById('soundBtn').onclick=()=>{ sound=!sound; updateSoundIcon(); };
   document.getElementById('exportBtn').onclick=startExport;
   document.getElementById('namesBtn').onclick=e=>{ showNames=!showNames; e.currentTarget.classList.toggle('on',showNames); };
+  document.getElementById('practiceBtn').onclick=()=>setPractice(!practice);
 
   // theme dropdown
   const themeDD=document.getElementById('themeDD'), themeBtn=document.getElementById('themeBtn'),
@@ -772,6 +870,8 @@
     $id('dlBtn').textContent=s.downloadMidi;
     $id('dlBtn').title=s.downloadMidiTip;
     $id('namesBtn').title=s.noteNamesTip;
+    $id('practiceBtn').textContent=s.practice;
+    $id('practiceBtn').title=s.practiceTip;
     $id('soundBtn').title=s.muteTip;
     $id('vol').setAttribute('aria-label',s.volumeLabel);
     $id('hint').innerHTML=s.hint;
@@ -876,6 +976,7 @@
       if(a2mSave) a2mSave.disabled=false;
       if(dlBtn) dlBtn.disabled=false;
       track=parsed;
+      events=computeEvents(parsed.notes); pIdx=0; pWaiting=false; pSatisfied=new Set();
       document.getElementById('name').textContent='🎵 '+a2mPicked.name.replace(/\.[^.]+$/,'');
       { const _h=document.getElementById('hint'); if(_h) _h.style.display='none'; }
       for(const k in press) delete press[k];
@@ -887,7 +988,20 @@
     }finally{ stopPoll(); a2mGo.disabled=false; }
   };
   document.getElementById('seek').oninput=e=>{ seekTo(parseFloat(e.target.value)*track.total); if(playing) startWall=performance.now(); };
-  window.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); setPlaying(!playing); } if(e.code==='KeyN'){ showNames=!showNames; document.getElementById('namesBtn').classList.toggle('on',showNames); } });
+  function onKeyDown(e){
+    if(e.repeat) return;
+    if(e.code==='Space'){ e.preventDefault(); setPlaying(!playing); return; }
+    if(e.code==='ArrowLeft'||e.code==='ArrowDown'){ keyboardOctave=Math.max(0,keyboardOctave-1); return; }
+    if(e.code==='ArrowRight'||e.code==='ArrowUp'){ keyboardOctave=Math.min(8,keyboardOctave+1); return; }
+    const off=KEYMAP[e.code];
+    if(off!=null && !keyHeld[e.code]){ keyHeld[e.code]=true; liveOn(noteAt(off), 0.85); }
+  }
+  function onKeyUp(e){
+    const off=KEYMAP[e.code];
+    if(off!=null){ keyHeld[e.code]=false; liveOff(noteAt(off)); }
+  }
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
   ['dragenter','dragover'].forEach(ev=>window.addEventListener(ev,e=>{ e.preventDefault(); document.body.classList.add('drag'); }));
   ['dragleave','drop'].forEach(ev=>window.addEventListener(ev,e=>{ e.preventDefault(); if(ev==='drop'||e.target===document.documentElement) document.body.classList.remove('drag'); }));
   window.addEventListener('drop',e=>{ e.preventDefault(); document.body.classList.remove('drag'); const f=e.dataTransfer.files[0]; if(f) loadFile(f); });
@@ -897,6 +1011,7 @@
 
   // ---------- go ----------
   applyLang('en');
+  initMidi();
   resize(); seekTo(0); requestAnimationFrame(frame);
 })();
 </script>

@@ -13,6 +13,8 @@
 ## ✨ Features
 
 - **Synthesia-style visualizer** — 88-key piano with falling notes, glowing keys, particles and note names.
+- **Play live** — plug in a MIDI controller, or play with your laptop keyboard (two octaves, shift octave with ← →).
+- **Practice / Learn mode** — the song pauses at each note/chord and waits until you play the right keys.
 - **AI audio → MIDI** — convert `mp3 / wav / flac / ogg` into an editable `.mid` using a state-of-the-art piano transcription model (notes + pedal).
 - **GPU accelerated** — automatically uses an NVIDIA GPU (CUDA) when available (~2× faster than real-time); falls back to CPU.
 - **Download the generated MIDI** straight from the page.
@@ -53,10 +55,12 @@ MidiBloom.bat
 | Action | How |
 |--------|-----|
 | Visualize a MIDI | **Open MIDI** or drag a `.mid` onto the page |
-| Audio → MIDI | **🎵 صدا→MIDI** → pick an audio file → **Convert** |
+| Audio → MIDI | **🎵 Audio→MIDI** → pick an audio file → **Convert** |
 | Download the MIDI | **💾 MIDI** button (enabled after a conversion) |
 | Export a video | **🎥 Export** (records the animation + audio) |
-| Toggle note names | **ABC** button (or press **N**) |
+| Play live | MIDI controller, or laptop keys: `Z X C V B N M` (white) / `S D G H J` (black); `Q W E R T Y U` = next octave; `←` `→` change octave |
+| Practice mode | **🎯 Practice** — the song stops at each note/chord and waits for the right keys |
+| Toggle note names | **ABC** button |
 | Play / pause | **Space** |
 
 ---
