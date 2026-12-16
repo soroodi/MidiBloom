@@ -1,21 +1,27 @@
 # 🎹 midi bloom
 
-> A local-first MIDI visualizer **and** an AI audio-to-MIDI converter — all in one page.
-> Drop a `.mid` to watch falling notes glow on an 88-key piano, or drop an audio file and let a neural network transcribe it into MIDI. Runs entirely on your machine.
+🌍 **Language / زبان:** [English](#en) · [فارسی](#fa)
+
+> A local-first **MIDI visualizer** *and* an **AI audio-to-MIDI** converter — all in one page.
+> Drop a `.mid` to watch falling notes glow on an 88-key piano, or drop an audio file and let a neural network transcribe it into MIDI.
+> **Play along with a MIDI controller** (Web MIDI) or your laptop keyboard — everything runs on your own machine.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![MIDI input](https://img.shields.io/badge/MIDI%20controller-supported-6cf)
+![MIDI input](https://img.shields.io/badge/laptop%20keyboard-supported-6cf)
 
 ![midi bloom](docs/screenshot.jpg)
 
 ---
 
+<a id="en"></a>
 ## ✨ Features
 
 - **Synthesia-style visualizer** — 88-key piano with falling notes, glowing keys, particles and note names.
-- **Play live** — plug in a MIDI controller (Web MIDI), or play with your laptop keyboard (two octaves, octave shift).
+- **🎹 MIDI controller support** — connect **any** MIDI keyboard/controller (Web MIDI): play it live in the app, and use it in Practice mode. Also playable with your laptop keyboard (two octaves, octave shift).
 - **Practice / Learn mode** — the song pauses at every note/chord and waits until you play the right keys:
-  - 🎚️ green outline = the keys to play, **green flash = correct**, **red flash = wrong**
-  - 🔁 **Repeat** on a wrong note (rewinds and lets you retry the section)
+  - 🎚️ green outline = keys to play · **green flash = correct** · **red flash = wrong**
+  - 🔁 **Repeat** on a wrong note (rewinds so you can retry the section)
   - ⏭️ **Skip** a hard note
   - 🎼 shows the current **and the next** note
 - **AI audio → MIDI** — convert `mp3 / wav / flac / ogg` into an editable `.mid` using a state-of-the-art piano transcription model (notes + pedal).
@@ -24,18 +30,15 @@
 - **Export video** — record the animation (with audio) to an MP4/WebM directly in the browser.
 - **Themes that recolor the whole UI** (Dark, Sunset, Neon, Ocean, Mono) + volume slider + note-name toggle.
 - **Bilingual UI** — English & فارسی (English by default), switchable in-app.
-- **100% local & private** — no uploads, no accounts, no servers in the cloud.
-
----
+- **100% local & private** — no uploads, no accounts, no cloud servers.
 
 ## ✅ Requirements
 
 - **Windows 10/11**
-- **Python 3.12 – 3.14** (added to `PATH`, or installed with the `py` launcher)
-- Internet connection **for the first run only** (downloads PyTorch + the model)
-- *Optional:* an NVIDIA GPU for much faster audio→MIDI (CPU works too, but slower)
-
----
+- **Python 3.12 – 3.14** (added to `PATH`, or installed via the `py` launcher)
+- Internet **for the first run only** (downloads PyTorch + the model)
+- *Optional:* an NVIDIA GPU (much faster audio→MIDI)
+- *Optional:* any **MIDI controller** (USB MIDI) for live play & practice
 
 ## 🚀 Quick start (Windows)
 
@@ -43,15 +46,13 @@
 2. Double-click **`MidiBloom.bat`**.
    - On the **first run** it creates a Python environment and installs PyTorch (CUDA build) + the model (~2.5 GB, one time).
    - Then it starts a local server and opens **http://127.0.0.1:8756/** in your browser.
-3. Keep the console window open while you use the app (closing it stops the server).
+3. Keep the console window open while you use the app.
 
 ```bat
-git clone https://github.com/<your-username>/MidiBloom.git
+git clone https://github.com/soroodi/MidiBloom.git
 cd MidiBloom
 MidiBloom.bat
 ```
-
----
 
 ## 🎛️ Usage
 
@@ -60,9 +61,10 @@ MidiBloom.bat
 | Visualize a MIDI | **Open MIDI** or drag a `.mid` onto the page |
 | Audio → MIDI | **🎵 Audio→MIDI** → pick an audio file → **Convert** |
 | Download the MIDI | after converting, click **💾 Download MIDI** in the Audio→MIDI panel |
-| Export a video | **🎥 Export** (records the animation + audio) |
-| Play live | MIDI controller, or your laptop keyboard (see shortcuts) |
+| **Play with a MIDI controller** | plug in any MIDI keyboard/controller and play |
+| Play live (laptop) | your keyboard (see shortcuts below) |
 | Practice mode | **🎯 Practice** — the song waits for the right keys. **🔁 Repeat** and **⏭️ Skip** appear only in this mode. |
+| Export a video | **🎥 Export** (records the animation + audio) |
 | Toggle note names | **ABC** button |
 
 ### ⌨️ Keyboard shortcuts
@@ -76,13 +78,12 @@ MidiBloom.bat
 | `P` | Toggle **Repeat** (practice) |
 | `Backspace` | **Skip** the current note (practice) |
 
----
-
 ## 🧠 How it works
 
 ```
 Browser (midi_bloom.html)
   ├─ Canvas visualizer + Web Audio piano
+  ├─ Web MIDI  → live input (MIDI controller) + Practice mode
   └─ POST /transcribe  ──►  Local Flask server (transcribe_server.py)
                               ├─ ffmpeg decode → 16 kHz mono
                               ├─ piano_transcription_inference (PyTorch CRNN)
@@ -91,53 +92,117 @@ Browser (midi_bloom.html)
 ```
 
 - **Visualizer:** vanilla JS + `<canvas>`; MIDI is parsed client-side.
-- **Transcription:** [piano_transcription_inference](https://github.com/qiuqiangkong/piano_transcription_inference)
-  by Qiuqiang Kong (high-resolution piano transcription with pedals).
+- **Live input:** [Web MIDI API](https://developer.mozilla.org/docs/Web/API/Web_MIDI_API) (MIDI controllers) + a QWERTY keyboard fallback.
+- **Transcription:** [piano_transcription_inference](https://github.com/qiuqiangkong/piano_transcription_inference) by Qiuqiang Kong (high-resolution piano transcription with pedals).
 - **Server:** Flask (local only, `127.0.0.1`).
 - **GPU:** PyTorch CUDA build (`cu128`) is used automatically when a CUDA device is present.
-
----
 
 ## ⚠️ Accuracy note
 
 Automatic music transcription is **not perfect**. Clean, solo piano recordings transcribe very well; heavy reverb, noise, or multiple instruments will introduce errors. Expect to do minor cleanup for a flawless result. Multi-instrument audio should be source-separated first.
 
----
-
 ## 🗂️ Project structure
 
 ```
 MidiBloom.bat         # launcher (double-click)
-midi_bloom.html       # the web app (visualizer + audio→MIDI UI + export)
+midi_bloom.html       # the web app (visualizer + live input + practice + audio→MIDI UI + export)
 transcribe_server.py  # local Flask server + transcription model
 requirements.txt      # Python dependencies
 LICENSE               # MIT
 ```
 
----
-
 ## 📄 License
 
-[MIT](LICENSE) — free and open source. The transcription model
-(`piano_transcription_inference`) is distributed by its authors under its own license.
+[MIT](LICENSE) — free and open source. The transcription model (`piano_transcription_inference`) is distributed by its authors under its own license.
 
 ---
 
-## 🇮🇷 راهنمای سریع (فارسی)
+<a id="fa"></a>
+## 🇮🇷 فارسی
+
+🌍 **زبان:** [English](#en) · [فارسی](#fa)
+
+> **ویژوالایزر MIDI** به‌همراه **تبدیل صدا به MIDI با هوش مصنوعی** — همه در یک صفحه.
+> یک فایل `.mid` بده تا نُت‌های ریزشونده روی پیانوی ۸۸ کلید بدرخشن، یا یک فایل صوتی بده تا شبکه‌ی عصبی آن را به MIDI تبدیل کند.
+> **با یک MIDI controller یا کیبورد لپ‌تاپ همراه‌اش بنواز** — همه‌چیز کاملاً روی سیستم خودت اجرا می‌شود.
+
+### ✨ امکانات
+
+- **ویژوالایزر سبک Synthesia** — پیانوی ۸۸ کلید با نُت‌های ریزشونده، کلیدهای نورانی، ذرات و نام نُت‌ها.
+- **🎹 پشتیبانی از MIDI controller** — **هر** کیبورد یا کنترلر MIDI را وصل کن (Web MIDI) و زنده بنواز؛ در حالت تمرین هم استفاده می‌شود. با کیبورد لپ‌تاپ هم می‌توانی بنوازی (دو اکتاو + تعویض اکتاو).
+- **حالت تمرین / Learn** — آهنگ در هر نُت/آکورد می‌ایستد و منتظر می‌ماند تا کلیدهای درست را بزنی:
+  - 🎚️ قاب سبز = کلیدهایی که باید بزنی · **فلش سبز = درست** · **فلش سرخ = اشتباه**
+  - 🔁 **Repeat** روی نُت اشتباه (همان بخش تکرار می‌شود)
+  - ⏭️ **Skip** برای رد کردن یک نُت سخت
+  - 🎼 نمایش نُتِ فعلی **و نُتِ بعدی**
+- **تبدیل صدا → MIDI** — تبدیل `mp3 / wav / flac / ogg` به فایل `.mid` با یک مدل ترنسکریپشنِ پیانو (نُت + پدال).
+- **شتاب GPU** — در صورت وجود کارت NVIDIA (CUDA) خودکار استفاده می‌شود (~۲ برابر سریع‌تر از زمان واقعی)؛ در غیر این صورت CPU.
+- **دانلود MIDI** — از داخل پنل «صدا→MIDI».
+- **خروجی ویدیو** — ضبط انیمیشن (همراه صدا) به MP4/WebM در همان مرورگر.
+- **تم‌ها که کل رابط را رنگی می‌کنند** (Dark، Sunset، Neon، Ocean، Mono) + اسلایدر صدا + نمایش/مخفی نام نُت‌ها.
+- **رابط دوزبانه** — انگلیسی و فارسی (پیش‌فرض انگلیسی)، قابل تعویض داخل برنامه.
+- **۱۰۰٪ محلی و خصوصی** — بدون آپلود، بدون اکانت، بدون سرور ابری.
+
+### ✅ پیش‌نیازها
+
+- **ویندوز ۱۰/۱۱**
+- **Python 3.12 تا 3.14** (در `PATH` یا از طریق `py`)
+- اینترنت **فقط برای بار اول** (دانلود PyTorch + مدل)
+- *اختیاری:* کارت گرافیک NVIDIA (برای تبدیل سریع‌تر)
+- *اختیاری:* یک **MIDI controller** (USB MIDI) برای نوازندگی زنده و تمرین
+
+### 🚀 شروع سریع
 
 1. این مخزن را دانلود یا کلون کن.
 2. روی **`MidiBloom.bat`** دوبار کلیک کن.
-   - بار اول خودش محیط پایتون و PyTorch (نسخهی CUDA) را نصب میکند (~۲.۵GB، فقط یکبار، نیاز به اینترنت).
-   - بعد سرور محلی را بالا میآورد و مرورگر را روی `http://127.0.0.1:8756/` باز میکند.
-3. پنجرهی کنسول را باز نگه دار.
-4. داخل صفحه:
-   - فایل `.mid` را رها کن تا ویژوال پخش شه.
-   - یا با **🎵 صدا→MIDI** صدا را تبدیل کن و با **💾 Download MIDI** دانلود کن.
-   - **نوازندگی زنده:** کنترلر MIDI یا کیبورد لپ‌تاپ (`Z X C V…` / `S D G H J`)، تعویض اکتاو با `←`/`→`.
-   - **حالت تمرین:** دکمه‌ی **🎯 Practice**؛ **🔁 Repeat** روی نُت اشتباه بخش را تکرار می‌کند، **⏭️ Skip** نُت سخت را رد می‌کند (کلید `Backspace`). این دو دکمه فقط در حالت تمرین دیده می‌شوند.
+   - بار اول خودش محیط پایتون و PyTorch (نسخه CUDA) و مدل را نصب می‌کند (~۲.۵GB، فقط یک‌بار).
+   - سپس سرور محلی را بالا می‌آورد و مرورگر را روی `http://127.0.0.1:8756/` باز می‌کند.
+3. پنجره‌ی کنسول را باز نگه دار.
 
-**پیشنیازها:** ویندوز، Python 3.12–3.14، اینترنت فقط برای بار اول. GPU NVIDIA اختیاری (خیلی سریعتر).
+### 🎛️ استفاده
+
+| کار | چطور |
+|-----|------|
+| نمایش یک MIDI | **Open MIDI** یا رها کردن فایل `.mid` روی صفحه |
+| صدا → MIDI | **🎵 صدا→MIDI** → انتخاب فایل → **Convert** |
+| دانلود MIDI | بعد از تبدیل، دکمه‌ی **💾 Download MIDI** در پنل |
+| **نوازندگی با MIDI controller** | هر کیبورد/کنترلر MIDI را وصل کن و بنواز |
+| نوازندگی با کیبورد لپ‌تاپ | با کلیدها (جدول پایین) |
+| حالت تمرین | **🎯 Practice** — آهنگ منتظر نُتِ درست می‌ماند. **🔁 Repeat** و **⏭️ Skip** فقط در این حالت دیده می‌شوند. |
+| خروجی ویدیو | **🎥 Export** |
+| نام نُت‌ها | دکمه‌ی **ABC** |
+
+### ⌨️ شورتکات‌های کیبورد
+
+| کلید | کار |
+|------|-----|
+| `Space` | پخش / توقف |
+| `Z X C V B N M` · `S D G H J` | اکتاو پایین (سفید · سیاه) |
+| `Q W E R T Y U` · `2 3 5 6 7` | اکتاو بالا (سفید · سیاه) |
+| `←` / `→` | اکتاو پایین / بالا |
+| `P` | روشن/خاموش **Repeat** (تمرین) |
+| `Backspace` | **Skip** نُتِ فعلی (تمرین) |
+
+### 🧠 چطور کار می‌کند
+
+```
+مرورگر (midi_bloom.html)
+  ├─ ویژوالایزر Canvas + پیانوی Web Audio
+  ├─ Web MIDI  → ورودی زنده (MIDI controller) + حالت تمرین
+  └─ POST /transcribe  ──►  سرور محلی Flask (transcribe_server.py)
+                              ├─ ffmpeg: تبدیل به 16kHz mono
+                              ├─ piano_transcription_inference (CRNN با PyTorch)
+                              └─ خروجی فایل .mid
+```
+
+### ⚠️ نکته‌ی دقت
+
+ترنسکریپشن خودکار **بی‌نقص نیست**. پیانوی سولو و تمیز خیلی خوب تبدیل می‌شود؛ ولی ریورب زیاد، نویز یا چند ساز خطا ایجاد می‌کند. برای نتیجه‌ی بی‌نقص معمولاً یک ویرایش کوچک لازم است.
+
+### 📄 لایسنس
+
+[MIT](LICENSE) — رایگان و اوپن‌سورس.
 
 ---
 
-<p align="center">ساخته‌شده با ❤️ برای نوازنده‌ها</p>
+<p align="center">Made with ❤️ for players · ساخته‌شده با ❤️ برای نوازنده‌ها</p>
