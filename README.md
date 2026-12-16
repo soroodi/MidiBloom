@@ -11,7 +11,7 @@
 ![MIDI input](https://img.shields.io/badge/laptop%20keyboard-supported-6cf)
 ![Cross-platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-brightgreen)
 
-![midi bloom](docs/screenshot.jpg)
+![midi bloom — piano visualizer demo](docs/demo.gif)
 
 ---
 
