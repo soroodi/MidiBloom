@@ -1,0 +1,8 @@
+# پکیج‌های لازم (به‌جز torch که جداگانه با نسخه‌ی CUDA نصب می‌شود)
+piano_transcription_inference
+librosa
+soundfile
+audioread
+flask
+imageio-ffmpeg
+requests

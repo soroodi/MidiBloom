@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Model / audio / MIDI artifacts
+piano_transcription_inference_data/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.mid
+*.midi
+*.mp4
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Builds
+*.zip
+*.log
