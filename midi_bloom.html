@@ -133,7 +133,7 @@
 <body>
 <div id="app">
   <header>
-    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v7</small></div>
+    <div class="brand"><span class="dot"></span> midi bloom <small>·visualizer v8</small></div>
     <div class="spacer"></div>
     <button class="primary" id="openBtn">Open MIDI</button>
     <input type="file" id="file" class="file-input" accept=".mid,.midi,audio/midi">
@@ -145,11 +145,10 @@
     </div>
     <button id="namesBtn" class="on" title="Show note names">ABC</button>
     <button id="practiceBtn" title="Practice: the song waits for the right notes">🎯 Practice</button>
-    <button id="repeatBtn" title="Repeat the section when a wrong note is played">🔁 Repeat</button>
-    <button id="skipBtn" title="Skip this note" disabled>⏭️ Skip</button>
+    <button id="repeatBtn" title="Repeat on a wrong note (P)" style="display:none">🔁 Repeat</button>
+    <button id="skipBtn" title="Skip this note (Backspace)" disabled style="display:none">⏭️ Skip</button>
     <button id="exportBtn" title="Export video">🎥 Export</button>
     <button id="a2mBtn" title="Audio to MIDI">🎵 Audio→MIDI</button>
-    <button id="dlBtn" title="Download MIDI" disabled>💾 MIDI</button>
     <button id="langBtn" title="Language / زبان">فا</button>
     <span id="name"></span>
   </header>
@@ -523,8 +522,9 @@
     document.getElementById('practiceBtn').classList.toggle('on',practice);
     if(practice){ armPractice(); }
     else { pWaiting=false; pSatisfied=new Set(); for(const k in keyFlash) delete keyFlash[k]; }
+    const rb=document.getElementById('repeatBtn'); if(rb) rb.style.display=practice?'':'none';
+    const sk=document.getElementById('skipBtn'); if(sk){ sk.style.display=practice?'':'none'; sk.disabled=true; }
     const lt=document.getElementById('learnTip'); if(lt) lt.classList.remove('show');
-    const sk=document.getElementById('skipBtn'); if(sk) sk.disabled=!practice;
   }
   function rewindTo(sec){
     offset=Math.max(0,Math.min(track.total,sec)); startWall=performance.now();
@@ -900,8 +900,6 @@
     $id('openBtn').textContent=s.openMIDI;
     $id('exportBtn').textContent=s.exportVid;
     $id('a2mBtn').textContent=s.audioToMidi;
-    $id('dlBtn').textContent=s.downloadMidi;
-    $id('dlBtn').title=s.downloadMidiTip;
     $id('namesBtn').title=s.noteNamesTip;
     $id('practiceBtn').textContent=s.practice;
     $id('practiceBtn').title=s.practiceTip;
@@ -939,7 +937,7 @@
         a2mBar=document.getElementById('a2mBar'), a2mFill=document.getElementById('a2mFill');
   let a2mPicked=null;
   let a2mLastBlob=null, a2mLastName='midi';
-  const a2mSave=document.getElementById('a2mSave'), dlBtn=document.getElementById('dlBtn');
+  const a2mSave=document.getElementById('a2mSave');
   function saveMidi(){
     if(!a2mLastBlob) return;
     const url=URL.createObjectURL(a2mLastBlob);
@@ -948,7 +946,6 @@
     setTimeout(()=>URL.revokeObjectURL(url),5000);
   }
   if(a2mSave) a2mSave.onclick=saveMidi;
-  if(dlBtn) dlBtn.onclick=saveMidi;
   function setA2MStatus(m,c){ a2mStatus.textContent=m||''; a2mStatus.className=c||''; }
   async function checkSpeed(){
     const el=document.getElementById('a2mSpeed'); if(!el) return;
@@ -1011,7 +1008,6 @@
       a2mLastBlob=new Blob([ab],{type:'audio/midi'});
       a2mLastName=a2mPicked.name.replace(/\.[^.]+$/,'');
       if(a2mSave) a2mSave.disabled=false;
-      if(dlBtn) dlBtn.disabled=false;
       track=parsed;
       events=computeEvents(parsed.notes); pIdx=0; pWaiting=false; pSatisfied=new Set();
       document.getElementById('name').textContent='🎵 '+a2mPicked.name.replace(/\.[^.]+$/,'');
@@ -1030,6 +1026,8 @@
     if(e.code==='Space'){ e.preventDefault(); setPlaying(!playing); return; }
     if(e.code==='ArrowLeft'||e.code==='ArrowDown'){ keyboardOctave=Math.max(0,keyboardOctave-1); return; }
     if(e.code==='ArrowRight'||e.code==='ArrowUp'){ keyboardOctave=Math.min(8,keyboardOctave+1); return; }
+    if(e.code==='KeyP'){ pRepeat=!pRepeat; const rb=document.getElementById('repeatBtn'); if(rb) rb.classList.toggle('on',pRepeat); return; }
+    if(e.code==='Backspace'){ e.preventDefault(); if(practice && pWaiting){ pIdx++; pWaiting=false; pSatisfied=new Set(); } return; }
     const off=KEYMAP[e.code];
     if(off!=null && !keyHeld[e.code]){ keyHeld[e.code]=true; liveOn(noteAt(off), 0.85); }
   }

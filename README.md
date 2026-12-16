@@ -12,11 +12,15 @@
 ## ✨ Features
 
 - **Synthesia-style visualizer** — 88-key piano with falling notes, glowing keys, particles and note names.
-- **Play live** — plug in a MIDI controller, or play with your laptop keyboard (two octaves, shift octave with ← →).
-- **Practice / Learn mode** — the song pauses at each note/chord and waits until you play the right keys.
+- **Play live** — plug in a MIDI controller (Web MIDI), or play with your laptop keyboard (two octaves, octave shift).
+- **Practice / Learn mode** — the song pauses at every note/chord and waits until you play the right keys:
+  - 🎚️ green outline = the keys to play, **green flash = correct**, **red flash = wrong**
+  - 🔁 **Repeat** on a wrong note (rewinds and lets you retry the section)
+  - ⏭️ **Skip** a hard note
+  - 🎼 shows the current **and the next** note
 - **AI audio → MIDI** — convert `mp3 / wav / flac / ogg` into an editable `.mid` using a state-of-the-art piano transcription model (notes + pedal).
 - **GPU accelerated** — automatically uses an NVIDIA GPU (CUDA) when available (~2× faster than real-time); falls back to CPU.
-- **Download the generated MIDI** straight from the page.
+- **Download the generated MIDI** from the Audio→MIDI panel.
 - **Export video** — record the animation (with audio) to an MP4/WebM directly in the browser.
 - **Themes that recolor the whole UI** (Dark, Sunset, Neon, Ocean, Mono) + volume slider + note-name toggle.
 - **Bilingual UI** — English & فارسی (English by default), switchable in-app.
@@ -55,12 +59,22 @@ MidiBloom.bat
 |--------|-----|
 | Visualize a MIDI | **Open MIDI** or drag a `.mid` onto the page |
 | Audio → MIDI | **🎵 Audio→MIDI** → pick an audio file → **Convert** |
-| Download the MIDI | **💾 MIDI** button (enabled after a conversion) |
+| Download the MIDI | after converting, click **💾 Download MIDI** in the Audio→MIDI panel |
 | Export a video | **🎥 Export** (records the animation + audio) |
-| Play live | MIDI controller, or laptop keys: `Z X C V B N M` (white) / `S D G H J` (black); `Q W E R T Y U` = next octave; `←` `→` change octave |
-| Practice mode | **🎯 Practice** — the song stops at each note/chord and waits for the right keys; **🔁 Repeat** rewinds on a wrong note; **⏭️ Skip** skips a hard note (green = correct, red = wrong). The guide also shows the *next* note. |
+| Play live | MIDI controller, or your laptop keyboard (see shortcuts) |
+| Practice mode | **🎯 Practice** — the song waits for the right keys. **🔁 Repeat** and **⏭️ Skip** appear only in this mode. |
 | Toggle note names | **ABC** button |
-| Play / pause | **Space** |
+
+### ⌨️ Keyboard shortcuts
+
+| Key | Action |
+|-----|--------|
+| `Space` | Play / pause |
+| `Z X C V B N M` · `S D G H J` | Lower octave (white · black) |
+| `Q W E R T Y U` · `2 3 5 6 7` | Upper octave (white · black) |
+| `←` / `→` | Octave down / up |
+| `P` | Toggle **Repeat** (practice) |
+| `Backspace` | **Skip** the current note (practice) |
 
 ---
 
@@ -116,7 +130,11 @@ LICENSE               # MIT
    - بار اول خودش محیط پایتون و PyTorch (نسخهی CUDA) را نصب میکند (~۲.۵GB، فقط یکبار، نیاز به اینترنت).
    - بعد سرور محلی را بالا میآورد و مرورگر را روی `http://127.0.0.1:8756/` باز میکند.
 3. پنجرهی کنسول را باز نگه دار.
-4. داخل صفحه: فایل `.mid` را رها کن، یا با **🎵 صدا→MIDI** صدا را به MIDI تبدیل کن و با **💾 MIDI** دانلود کن.
+4. داخل صفحه:
+   - فایل `.mid` را رها کن تا ویژوال پخش شه.
+   - یا با **🎵 صدا→MIDI** صدا را تبدیل کن و با **💾 Download MIDI** دانلود کن.
+   - **نوازندگی زنده:** کنترلر MIDI یا کیبورد لپ‌تاپ (`Z X C V…` / `S D G H J`)، تعویض اکتاو با `←`/`→`.
+   - **حالت تمرین:** دکمه‌ی **🎯 Practice**؛ **🔁 Repeat** روی نُت اشتباه بخش را تکرار می‌کند، **⏭️ Skip** نُت سخت را رد می‌کند (کلید `Backspace`). این دو دکمه فقط در حالت تمرین دیده می‌شوند.
 
 **پیشنیازها:** ویندوز، Python 3.12–3.14، اینترنت فقط برای بار اول. GPU NVIDIA اختیاری (خیلی سریعتر).
 
