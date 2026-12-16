@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 
+![midi bloom](docs/screenshot.jpg)
+
 ---
 
 ## ✨ Features
